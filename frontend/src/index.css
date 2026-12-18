@@ -1,0 +1,41 @@
+@tailwind base; @tailwind components; @tailwind utilities;
+@font-face{font-family:Plex;src:url(/fonts/PlexArabic-Regular.ttf);font-weight:400 500;font-display:swap}
+@font-face{font-family:Plex;src:url(/fonts/PlexArabic-Bold.ttf);font-weight:600 800;font-display:swap}
+:root{--navy:0 50 79;--blue:0 125 197;--gold:252 175 38;--page:250 249 247;--surface:255 255 255;--line:227 223 215;--muted:111 114 113;--ink:0 50 79;--ok:55 181 80;--bad:225 85 84;--warn:247 142 30;--soft:229 243 251;color-scheme:light}
+html[data-theme=dark]{--navy:230 238 243;--blue:56 160 226;--page:31 43 55;--surface:40 55 69;--line:59 78 94;--muted:155 176 189;--ink:230 238 243;--soft:46 67 86;color-scheme:dark}
+html,body,#root{height:100%}
+body{background:rgb(var(--page)) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Cpath d='M64 0H0v64' fill='none' stroke='%2300324f' stroke-opacity='.045'/%3E%3C/svg%3E");color:rgb(var(--ink));font-family:Plex,Tahoma,sans-serif;margin:0}
+:focus-visible{outline:3px solid rgb(var(--blue)/.6);outline-offset:2px}
+@layer components{
+  .tbl-wrap{@apply bg-surface border border-line rounded-[14px] overflow-hidden}
+  .stat{@apply bg-surface border border-line rounded-[10px] p-5 border-t-4}
+  .bar{@apply h-1.5 rounded-full bg-line overflow-hidden}
+  .bar i{@apply block h-full bg-blue}
+  .btn{@apply inline-flex items-center justify-center gap-2 h-9 px-4 rounded-[10px] text-sm font-bold whitespace-nowrap bg-navy text-surface border border-navy transition hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed}
+  .btn-ghost{@apply bg-surface text-ink border-navy/40 hover:bg-soft}
+  .btn-gold{@apply bg-gold border-gold text-[#00324f] shadow-[0_2px_0_rgba(0,0,0,.12)]}
+  .btn-danger{@apply bg-transparent border-bad text-bad hover:bg-bad/10}
+  .btn-sm{@apply h-8 px-3 text-[13px]}
+  .btn-ico{@apply inline-flex items-center justify-center w-8 h-8 rounded-lg border border-line bg-surface text-ink hover:bg-soft disabled:opacity-40}
+  .card{@apply bg-surface border border-line rounded-[14px] p-5}
+  .input{@apply w-full h-10 px-3 rounded-lg border border-line bg-surface text-ink placeholder:text-muted}
+  .badge{@apply inline-flex items-center h-6 px-2.5 rounded-md text-xs font-bold whitespace-nowrap border border-current}
+  .tbl{@apply w-full table-fixed border-collapse text-sm}
+  .tbl th{@apply text-start text-xs font-semibold text-muted px-3 py-3 border-b border-line}
+  .tbl td{@apply px-3 py-3 border-b border-line align-middle break-words}
+  .tbl tr:last-child td{@apply border-b-0}
+  .tab{@apply px-4 h-10 text-sm font-semibold text-muted border-b-2 border-transparent whitespace-nowrap}
+  .tab-on{@apply text-ink border-blue}
+}
+/* الجداول تتحول لبطاقات على الشاشات الضيقة فلا يحتاج المستخدم للتمرير الأفقي */
+@media (max-width:760px){
+  .tbl.stack thead{display:none}
+  .tbl.stack,.tbl.stack tbody,.tbl.stack tr,.tbl.stack td{display:block;width:100%}
+  .tbl.stack tr{border:1px solid rgb(var(--line));border-radius:14px;margin-bottom:10px;padding:6px 0;background:rgb(var(--surface))}
+  .tbl.stack td{border:0;padding:6px 14px;display:flex;gap:10px;justify-content:space-between;align-items:center}
+  .tbl.stack td::before{content:attr(data-l);color:rgb(var(--muted));font-size:12px;flex:none}
+}
+.dg svg{width:100%;height:auto;display:block;background:#fff;border-radius:12px;border:1px solid rgb(var(--line))}
+@keyframes spin{to{transform:rotate(360deg)}}
+.spin{animation:spin 1s linear infinite}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}}
