@@ -21,7 +21,7 @@ NAVY, GOLD = colors.HexColor("#0F2A43"), colors.HexColor("#C9A227")
 OKC, NOC, WARNC, MUTED = colors.HexColor("#15803D"), colors.HexColor("#B91C1C"), colors.HexColor("#B45309"), colors.HexColor("#64748B")
 PAGE_W, MARGIN = A4[0], 16 * mm
 CW = PAGE_W - 2 * MARGIN
-STATUS = {"ok": ("مستوفى", OKC), "no": ("يمنع الإرسال", NOC), "warn": ("تنبيه", WARNC), "man": ("يدوي", MUTED)}
+STATUS = {"ok": ("مستوفى", OKC), "no": ("يمنع الإرسال", NOC), "wv": ("معالج بتخطٍّ مبرَّر", WARNC), "warn": ("تنبيه", WARNC), "man": ("يدوي", MUTED)}
 
 
 def ar(text: str) -> str:
@@ -174,17 +174,21 @@ def build_report(*, proc, ver, submitter, orig: dict, state: dict, check: dict, 
     col = OKC if pct >= 80 else (WARNC if pct >= 50 else NOC)
     S.append(Spacer(1, 4 * mm))
     S.append(tbl([[P(f"{pct}%", 26, True, col, width=CW * .2, align="center"),
-                   P(f"بنود مستوفاة: {check['ok']} من {check['total']}\nبنود تمنع الإرسال: {check['no']}\nتنبيهات: {check['warn']}\nبنود يدوية للمختص: {check['man']}", 10, width=CW * .8 - 12)]],
+                   P(f"بنود مستوفاة: {check['ok']} من {check['total']}\nبنود تمنع الإرسال: {check['no']}\nمعالجة بتخطٍّ: {check['wv']}\nبنود يدوية للمختص: {check['man']}", 10, width=CW * .8 - 12)]],
                  [CW * .8, CW * .2], head=False, zebra=False, extra=[("BOX", (0, 0), (-1, -1), 1, col)]))
 
     # الفحص
     S.append(H("نتائج نموذج فحص الدليل"))
     rows = [[hd("البند", CW * .38), hd("الحالة", CW * .14), hd("التفصيل", CW * .48 - 12)]]
     ex = []
-    for i, it in enumerate(check["items"], 1):
+    for it in check["items"]:
+        if it.get("head"):
+            rows.append([P(f"{it['id']}. {it['t']}", 9, True, NAVY, width=CW * .38 - 10), "", ""])
+            ex.append(("BACKGROUND", (0, len(rows) - 1), (-1, len(rows) - 1), colors.HexColor("#E5F3FB")))
+            continue
         lab, c = STATUS[it["s"]]
-        rows.append([P(it["t"], 9, width=CW * .38 - 10), P(lab, 9, True, c, width=CW * .14 - 10), P(it["d"] or "—", 8.5, width=CW * .48 - 10, color=MUTED)])
-    S.append(tbl(rows, [CW * .38, CW * .14, CW * .48]))
+        rows.append([P(f"{it['id']} {it['t']}", 9, width=CW * .38 - 10), P(lab, 9, True, c, width=CW * .14 - 10), P(it["d"] or "—", 8.5, width=CW * .48 - 10, color=MUTED)])
+    S.append(tbl(rows, [CW * .38, CW * .14, CW * .48], extra=ex))
 
     # الملاحظات والقرارات
     S.append(H("ملاحظات المراجع الذكي وقرارات السفير"))
@@ -236,8 +240,9 @@ def build_report(*, proc, ver, submitter, orig: dict, state: dict, check: dict, 
 
     # تحتاج مختص
     S.append(H("يحتاج انتباه مختص التميز"))
-    todo = [it["t"] + " (يدوي)" for it in check["items"] if it["s"] == "man"]
-    todo += [f"{it['t']}: {it['d']}" for it in check["items"] if it["s"] in ("warn", "no") and it["d"]]
+    rows_ = [it for it in check["items"] if not it.get("head")]
+    todo = [it["t"] + " (يدوي)" for it in rows_ if it["s"] == "man"]
+    todo += [f"{it['t']}: {it['d']}" for it in rows_ if it["s"] in ("warn", "no") and it["d"]]
     todo += [f"تخطّى السفير «{r['ll']}» والسبب: {r.get('sr')}" for r in recs if r["s"] == 2]
     for t in todo:
         S.append(P("• " + t, 9.5))

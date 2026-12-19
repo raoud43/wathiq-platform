@@ -102,7 +102,8 @@ def _save(db, ver, u, kind, text):
 
 
 class SkipIn(BaseModel):
-    reason: str
+    reason: str = ""
+    value: str = ""
 
 
 class RaciIn(BaseModel):
@@ -117,6 +118,8 @@ def rec_action(vid: int, i: int, action: str, body: SkipIn | None = None, u: m.U
     editable(ver)
     try:
         if action == "accept":
+            if body and body.value.strip():
+                S.edit_value(ver.state, i, body.value.strip())
             text = S.apply_rec(ver.state, i)
         elif action == "undo":
             text = S.undo_rec(ver.state, i)
@@ -205,7 +208,7 @@ def submit(vid: int, b: SubmitIn, u: m.User = Depends(current_user), db: Session
     editable(ver)
     ck = pl.check_of(ver)
     if not ck["can_submit"]:
-        raise HTTPException(409, "لا يمكن الإرسال: " + "؛ ".join(i["t"] for i in ck["items"] if i["s"] == "no"))
+        raise HTTPException(409, "لا يمكن الإرسال: " + "؛ ".join(i["t"] for i in ck["items"] if i.get("s") == "no"))
     from datetime import datetime, timezone
     sub = m.Submission(procedure_id=ver.procedure_id, version_id=ver.id, submitted_by=u.id, include_vsdx=b.attach_vsdx)
     db.add(sub)

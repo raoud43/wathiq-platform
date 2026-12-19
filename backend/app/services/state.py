@@ -103,3 +103,13 @@ def set_raci(st: dict, si: int, ri: int, val: str) -> str:
     old = step["r"][ri]
     step["r"][ri] = val
     return f"عُدّلت خلية RACI («{step['n']}» × «{st['roles'][ri]}»): «{old or '—'}» إلى «{val or '—'}»"
+
+
+def edit_value(st: dict, i: int, value: str) -> None:
+    """السفير يعدّل نص الاقتراح قبل تطبيقه."""
+    r = _rec(st, i)
+    if r["s"] == 1:
+        raise StateError("التوصية مطبقة مسبقًا")
+    if r["kind"] == "raci" and value not in st["roles"]:
+        raise StateError("اختر دورًا موجودًا في المصفوفة")
+    r["v"] = value[:300]
