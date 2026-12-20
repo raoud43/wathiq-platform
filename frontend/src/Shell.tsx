@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import { api } from "./api";
 import { isStaff, useAuth } from "./auth";
@@ -60,13 +61,13 @@ function QuickSearch({ onClose }: { onClose: () => void }) {
     })();
   }, []);
   const res = items.filter((i) => !text.trim() || i.t.includes(text.trim())).slice(0, 10);
-  return (
+  return createPortal(
     <div id="ovl" style={{ position: "fixed", inset: 0, zIndex: 50, background: "#00324f88", display: "grid", placeItems: "start center", paddingTop: "12vh" }} onClick={onClose}>
       <div className="qbox" role="dialog" aria-label="بحث" onClick={(e) => e.stopPropagation()}>
         <input id="qi" autoFocus placeholder="ابحث باسم الإجراء…" value={text} onChange={(e) => setText(e.target.value)} />
         <div id="qres">{res.length === 0 ? <p className="muted" style={{ padding: 14 }}>لا نتائج.</p> : res.map((r, i) => <button key={i} onClick={() => { onClose(); nav(r.to); }}><b>{r.t}</b><small className="muted"> {r.s}</small></button>)}</div>
       </div>
-    </div>
+    </div>, document.body
   );
 }
 

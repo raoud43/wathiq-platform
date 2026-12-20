@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useNavigate, useParams } from "react-router-dom";
 import { api, download } from "../api";
 import { Journey, Ring, Spinner, useToast } from "../lib";
@@ -199,11 +200,11 @@ function Work({ vid }: { vid: string }) {
       <div className="card"><div className="row" style={{ marginBottom: 10 }}><button className="btn sm ghost" onClick={() => setZoom(Math.max(.6, zoom - .2))} aria-label="تصغير">−</button><button className="btn sm ghost" onClick={() => setZoom(Math.min(2, zoom + .2))} aria-label="تكبير">+</button></div>
         <div className="dgm" style={{ overflow: "auto" }}><div style={{ width: `${zoom * 100}%` }} dangerouslySetInnerHTML={{ __html: v.svg }} /></div></div></>}
     {tab === 2 && <Check v={v} />}
-    {send && <div id="ovl" style={{ position: "fixed", inset: 0, zIndex: 50, background: "#00324f88", display: "grid", placeItems: "center", padding: 16 }} onClick={() => setSend(false)}>
+    {send && createPortal(<div id="ovl" style={{ position: "fixed", inset: 0, zIndex: 50, background: "#00324f88", display: "grid", placeItems: "center", padding: 16 }} onClick={() => setSend(false)}>
       <div className="card" style={{ maxWidth: 480, width: "100%" }} role="dialog" aria-label="إرسال" onClick={(e) => e.stopPropagation()}>
         <h3>إرسال إلى إدارة التميز</h3><p>سيصل الدليل مع تقرير الجاهزية ({ck.pct}%) وسجل كل ما فعلته إلى مختصي التميز، ويُجمَّد التعديل حتى يصلك القرار.</p>
         {pending > 0 && <p style={{ color: "var(--orange)", fontWeight: 700 }}>لديك {pending} توصية لم تبتّ فيها.</p>}
         <label className="muted" style={{ display: "flex", gap: 8, margin: "10px 0" }}><input type="checkbox" checked={vsdx} onChange={(e) => setVsdx(e.target.checked)} /> إرفاق مخطط Visio <bdi dir="ltr">.vsdx</bdi> بقالب الإدارة مع الدليل</label>
-        <div className="row" style={{ justifyContent: "flex-end" }}><button className="btn ghost" onClick={() => setSend(false)}>رجوع</button><button className="btn gold" disabled={busy} onClick={submit}>تأكيد الإرسال</button></div></div></div>}
+        <div className="row" style={{ justifyContent: "flex-end" }}><button className="btn ghost" onClick={() => setSend(false)}>رجوع</button><button className="btn gold" disabled={busy} onClick={submit}>تأكيد الإرسال</button></div></div></div>, document.body)}
   </section>);
 }
