@@ -36,9 +36,18 @@ def editable(ver: m.Version):
         raise HTTPException(409, "الدليل مرسل للإدارة ولا يمكن تعديله الآن")
 
 
+def _pct(v):
+    if not v or v.status != "ready" or not v.state:
+        return 0
+    try:
+        return pl.check_of(v)["pct"]
+    except Exception:  # noqa: BLE001
+        return 0
+
+
 def p_json(p: m.Procedure) -> dict:
     v = p.versions[-1] if p.versions else None
-    return {"id": p.id, "title": p.title, "status": p.status, "dept": p.dept, "owner": p.owner.name,
+    return {"pct": _pct(v), "vn": v.n if v else 1, "ready": bool(v and v.status == "ready"), "id": p.id, "title": p.title, "status": p.status, "dept": p.dept, "owner": p.owner.name,
             "version_id": v.id if v else None, "file_name": v.file_name if v else "", "updated_at": p.updated_at.isoformat(),
             "created_at": p.created_at.isoformat(), "error": v.error if v and v.status == "failed" else ""}
 
@@ -235,3 +244,15 @@ def delete(pid: int, u: m.User = Depends(current_user), db: Session = Depends(ge
     db.delete(p)
     db.commit()
     return {"ok": True}
+
+
+@router.get("/activity")
+def activity(u: m.User = Depends(current_user), db: Session = Depends(get_db)):
+    """سجل نشاط السفير: كل ما فعله على أدلته."""
+    vids = [v.id for p in db.query(m.Procedure).filter(m.Procedure.owner_id == u.id).all() for v in p.versions]
+    if not vids:
+        return []
+    rows = db.query(m.Event).filter(m.Event.version_id.in_(vids)).order_by(m.Event.at.desc(), m.Event.id.desc()).limit(200).all()
+    vm = {v.id: v for p in db.query(m.Procedure).filter(m.Procedure.owner_id == u.id).all() for v in p.versions}
+    return [{"id": e.id, "kind": e.kind, "text": e.text, "at": e.at.isoformat(), "title": vm[e.version_id].procedure.title,
+             "version_id": e.version_id} for e in rows]

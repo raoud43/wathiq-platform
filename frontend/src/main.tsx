@@ -4,15 +4,11 @@ import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import "./index.css";
 import { AuthProvider, isStaff, useAuth } from "./auth";
 import { Shell } from "./Shell";
-import { ToastHost, Spinner } from "./ui";
+import { Spinner, ToastHost } from "./lib";
 import Login from "./pages/Login";
-import Assistant from "./pages/Assistant";
-import Review from "./pages/Review";
-import Procedures from "./pages/Procedures";
-import Library from "./pages/Library";
-import { Inbox, SubmissionPage } from "./pages/Inbox";
-import Archive from "./pages/Archive";
-import Team from "./pages/Team";
+import { Dashboard, Mine, Library, Activity, Settings, Profile } from "./pages/Amb";
+import Studio from "./pages/Studio";
+import { Overview, Inbox, Detail, Archive, Team } from "./pages/Staff";
 
 function Guard({ staff, manager, children }: { staff?: boolean; manager?: boolean; children: React.ReactNode }) {
   const { user, loading } = useAuth();
@@ -22,25 +18,30 @@ function Guard({ staff, manager, children }: { staff?: boolean; manager?: boolea
   if (manager && user.role !== "manager") return <Navigate to="/" replace />;
   return <>{children}</>;
 }
-function Home() { const { user } = useAuth(); return <Navigate to={isStaff(user) ? "/inbox" : "/assistant"} replace />; }
+function Home() { const { user } = useAuth(); return <Navigate to={isStaff(user) ? "/overview" : "/dashboard"} replace />; }
+function Page({ children }: { children: React.ReactNode }) { return <main className="wrap" id="app">{children}</main>; }
 
 createRoot(document.getElementById("root")!).render(
   <BrowserRouter><AuthProvider><ToastHost>
-    <Routes>
+    <Page><Routes>
       <Route path="/login" element={<Login />} />
       <Route element={<Guard><Shell /></Guard>}>
         <Route path="/" element={<Home />} />
-        <Route path="/assistant" element={<Assistant />} />
-        <Route path="/assistant/:vid" element={<Review />} />
-        <Route path="/procedures" element={<Procedures />} />
+        <Route path="/dashboard" element={<Dashboard />} />
+        <Route path="/assistant" element={<Studio />} />
+        <Route path="/assistant/:vid" element={<Studio />} />
+        <Route path="/procedures" element={<Mine />} />
         <Route path="/library" element={<Library />} />
+        <Route path="/activity" element={<Activity />} />
+        <Route path="/settings" element={<Settings />} />
+        <Route path="/profile" element={<Profile />} />
+        <Route path="/overview" element={<Guard staff><Overview /></Guard>} />
         <Route path="/inbox" element={<Guard staff><Inbox /></Guard>} />
-        <Route path="/inbox/:sid" element={<Guard staff><SubmissionPage /></Guard>} />
-        <Route path="/submissions/:sid" element={<SubmissionPage />} />
+        <Route path="/inbox/:sid" element={<Guard staff><Detail /></Guard>} />
         <Route path="/archive" element={<Guard staff><Archive /></Guard>} />
         <Route path="/team" element={<Guard manager><Team /></Guard>} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
-    </Routes>
+    </Routes></Page>
   </ToastHost></AuthProvider></BrowserRouter>
 );

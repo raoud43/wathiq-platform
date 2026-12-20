@@ -102,3 +102,46 @@ def disable_invite(iid: int, u: m.User = Depends(require_manager), db: Session =
 @router.get("/users")
 def users(u: m.User = Depends(require_manager), db: Session = Depends(get_db)):
     return [user_json(x) | {"active": x.active} for x in db.query(m.User).order_by(m.User.id).all()]
+
+
+class ActiveIn(BaseModel):
+    active: bool
+
+
+@router.post("/users/{uid}/active")
+def set_active(uid: int, b: ActiveIn, u: m.User = Depends(require_manager), db: Session = Depends(get_db)):
+    x = db.get(m.User, uid)
+    if not x or x.id == u.id:
+        raise HTTPException(400, "لا يمكن تغيير هذا الحساب")
+    x.active = b.active
+    db.commit()
+    return {"ok": True}
+
+
+class ProfileIn(BaseModel):
+    name: str
+
+
+@router.patch("/me")
+def update_me(b: ProfileIn, u: m.User = Depends(current_user), db: Session = Depends(get_db)):
+    if len(b.name.strip()) < 2:
+        raise HTTPException(400, "الاسم مطلوب")
+    u.name = b.name.strip()[:120]
+    db.commit()
+    return user_json(u)
+
+
+class PwIn(BaseModel):
+    old: str
+    new: str
+
+
+@router.post("/auth/password")
+def change_pw(b: PwIn, u: m.User = Depends(current_user), db: Session = Depends(get_db)):
+    if not check_pw(b.old, u.pw_hash):
+        raise HTTPException(400, "كلمة المرور الحالية غير صحيحة")
+    if len(b.new) < 8:
+        raise HTTPException(400, "كلمة المرور الجديدة 8 أحرف على الأقل")
+    u.pw_hash = hash_pw(b.new)
+    db.commit()
+    return {"ok": True}

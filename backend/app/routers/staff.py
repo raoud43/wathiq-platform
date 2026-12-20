@@ -18,7 +18,10 @@ router = APIRouter(prefix="/api", tags=["staff"])
 
 def s_json(s: m.Submission) -> dict:
     ck = pl.check_of(s.version) if s.version.state else None
-    return {"id": s.id, "procedure_id": s.procedure_id, "version_id": s.version_id, "title": s.procedure.title,
+    from datetime import datetime, timezone
+    at = s.submitted_at if s.submitted_at.tzinfo else s.submitted_at.replace(tzinfo=timezone.utc)
+    since = int((datetime.now(timezone.utc) - at).total_seconds() // 3600)
+    return {"since": since, "id": s.id, "procedure_id": s.procedure_id, "version_id": s.version_id, "title": s.procedure.title,
             "owner": s.submitter.name, "dept": s.submitter.dept, "status": s.status, "include_vsdx": s.include_vsdx,
             "submitted_at": s.submitted_at.isoformat(), "decided_at": s.decided_at.isoformat() if s.decided_at else None,
             "pct": ck["pct"] if ck else 0, "file_name": s.version.file_name}
@@ -102,6 +105,12 @@ def library(u: m.User = Depends(current_user), db: Session = Depends(get_db)):
     return [p_json(p) for p in rows]
 
 
+@router.get("/ambassadors")
+def ambassadors(u: m.User = Depends(require_staff), db: Session = Depends(get_db)):
+    rows = db.query(m.User).filter(m.User.role == "ambassador").order_by(m.User.id.desc()).all()
+    return [{"id": x.id, "name": x.name, "dept": x.dept, "active": x.active, "since": x.created_at.isoformat()} for x in rows]
+
+
 @router.get("/archive")
 def archive(u: m.User = Depends(require_staff), db: Session = Depends(get_db)):
     rows = db.query(m.Submission).order_by(m.Submission.submitted_at.desc()).all()
@@ -133,3 +142,32 @@ def read_all(u: m.User = Depends(current_user), db: Session = Depends(get_db)):
     db.query(m.Notification).filter(m.Notification.user_id == u.id, m.Notification.read.is_(False)).update({"read": True})
     db.commit()
     return {"ok": True}
+
+
+@router.get("/stats")
+def stats(u: m.User = Depends(require_staff), db: Session = Depends(get_db)):
+    subs = db.query(m.Submission).all()
+    last = {}
+    for s in subs:  # آخر طلب لكل إجراء
+        last[s.procedure_id] = s
+    cur = list(last.values())
+    cnt = lambda st: sum(1 for s in cur if s.status == st)  # noqa: E731
+    depts: dict[str, list[int]] = {}
+    for s in cur:
+        j = s_json(s)
+        depts.setdefault(j["dept"] or "—", []).append(j["pct"])
+    late = sum(1 for s in cur if s.status in ("pending",) and s_json(s)["since"] >= 48)
+    done = [s for s in subs if s.decided_at]
+    avg_h = 0
+    if done:
+        from datetime import timezone
+        tot = 0
+        for s in done:
+            a = s.submitted_at if s.submitted_at.tzinfo else s.submitted_at.replace(tzinfo=timezone.utc)
+            b = s.decided_at if s.decided_at.tzinfo else s.decided_at.replace(tzinfo=timezone.utc)
+            tot += (b - a).total_seconds() / 3600
+        avg_h = round(tot / len(done))
+    pcts = [s_json(s)["pct"] for s in cur]
+    return {"pending": cnt("pending"), "recommended": cnt("recommended"), "approved": cnt("approved"), "returned": cnt("returned"),
+            "avg_pct": round(sum(pcts) / len(pcts)) if pcts else 0, "late": late, "avg_hours": avg_h,
+            "depts": [{"name": k, "pct": round(sum(v) / len(v)), "n": len(v)} for k, v in sorted(depts.items())]}

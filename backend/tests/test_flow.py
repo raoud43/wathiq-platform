@@ -31,6 +31,7 @@ def test_full_journey(client):
     amb, spec = login(c, "ambassador@k.test", "password123"), login(c, "specialist@k.test", "password123")
 
     # رفع + تحليل
+    assert c.get("/api/activity", headers=amb).json() == []
     r = c.post("/api/procedures", files={"file": ("leave.docx", make_docx(), "application/octet-stream")}, headers=amb)
     assert r.status_code == 200, r.text
     vid = r.json()["version_id"]
@@ -38,6 +39,9 @@ def test_full_journey(client):
     assert v["status"] == "ready", v
     recs = v["state"]["recs"]
     assert len(recs) >= 4 and v["check"]["no"] > 0
+    assert len(c.get("/api/activity", headers=amb).json()) >= 1
+    assert c.get("/api/stats", headers=spec).status_code == 200 and c.get("/api/ambassadors", headers=spec).status_code == 200
+    assert c.get("/api/stats", headers=amb).status_code == 403
     # الإرسال ممنوع قبل المعالجة
     assert c.post(f"/api/versions/{vid}/submit", json={}, headers=amb).status_code == 409
     # التخطي يحتاج سببًا
@@ -103,3 +107,4 @@ def test_rejects_bad_upload(client):
     assert r.status_code == 400
     r = client.post("/api/procedures", files={"file": ("a.docx", b"not a zip", "application/octet-stream")}, headers=boss)
     assert r.status_code == 400
+
