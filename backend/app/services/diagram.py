@@ -74,7 +74,7 @@ def layout(roles: list[str], steps: list[dict], gw: int = -1) -> dict:
         edge((pos[-1][0] - BW / 2, pos[-1][1]), (ex + 12, last))
     if has_gw:
         lb = max(0, gw - 1)
-        top = 14
+        top = T + 6
         shapes.append({"t": "edge", "label": "لا", "lx": gx + 14, "ly": gy - 34,
                        "pts": [(gx, gy - 24), (gx, top), (pos[lb][0], top), (pos[lb][0], pos[lb][1] - BH / 2)]})
     return {"w": W, "h": Hh, "shapes": shapes}

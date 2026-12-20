@@ -67,10 +67,14 @@ def test_full_journey(client):
     r = c.get(f"/api/versions/{vid}/report.pdf", headers=amb)
     assert r.content[:4] == b"%PDF"
     assert c.get(f"/api/versions/{vid}/diagram.svg", headers=amb).text.startswith("<svg")
+    r = c.get(f"/api/versions/{vid}/diagram.vsdx", headers=amb)
+    assert r.status_code == 200
+    with zipfile.ZipFile(io.BytesIO(r.content)) as z:
+        assert "visio/pages/page1.xml" in z.namelist() and "<Shape " in z.read("visio/pages/page1.xml").decode()
     # سفير آخر/غير مسجّل لا يرى
     assert c.get(f"/api/versions/{vid}", headers=spec).status_code == 200  # مختص
     # إرسال
-    r = c.post(f"/api/versions/{vid}/submit", json={"attach_vsdx": False}, headers=amb)
+    r = c.post(f"/api/versions/{vid}/submit", json={"attach_vsdx": True}, headers=amb)
     assert r.status_code == 200, r.text
     sid = r.json()["submission_id"]
     assert c.post(f"/api/versions/{vid}/recs/0/undo", headers=amb).status_code == 409  # مجمّد

@@ -89,6 +89,7 @@ export function Detail() {
     <div className="card" style={{ marginTop: 16 }}><h3>الملفات</h3><div className="row">
       <button className="btn sm ghost" onClick={() => dl(`/versions/${d.version_id}/doc.docx`)}>الدليل النظيف <bdi dir="ltr">.docx</bdi></button>
       <button className="btn sm ghost" onClick={() => dl(`/versions/${d.version_id}/doc.docx?marked=1`)}>نسخة بتتبع التغييرات</button>
+      {d.include_vsdx && <button className="btn sm ghost" onClick={() => dl(`/versions/${d.version_id}/diagram.vsdx`)}>مخطط Visio <bdi dir="ltr">.vsdx</bdi></button>}
       <button className="btn sm ghost" onClick={() => dl(`/versions/${d.version_id}/original.docx`)}>الملف الأصلي</button>
       <button className="btn sm ghost" onClick={() => dl(`/versions/${d.version_id}/report.pdf`)}>تقرير الجاهزية <bdi dir="ltr">.pdf</bdi></button></div></div>
     <div className="card" style={{ marginTop: 16 }}><h3>القرار</h3>

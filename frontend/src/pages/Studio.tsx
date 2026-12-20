@@ -143,6 +143,7 @@ function Work({ vid }: { vid: string }) {
   const [hl, setHl] = useState({ s: -1, r: -1 });
   const [zoom, setZoom] = useState(1);
   const [send, setSend] = useState(false);
+  const [vsdx, setVsdx] = useState(false);
   const [busy, setBusy] = useState(false);
   const [n, setN] = useState(0);
   const timer = useRef<any>();
@@ -167,7 +168,7 @@ function Work({ vid }: { vid: string }) {
   const act = async (i: number, a: string, x: any = {}) => { try { setV(await api(`/versions/${vid}/recs/${i}/${a}`, { method: "POST", body: x })); } catch (e: any) { toast(e.message, true); throw e; } };
   const setCell = async (si: number, ri: number, val: string) => { try { setV(await api(`/versions/${vid}/raci`, { method: "PATCH", body: { si, ri, val } })); } catch (e: any) { toast(e.message, true); } };
   const bulk = async () => { for (let i = 0; i < st.recs.length; i++) if (!st.recs[i].s && st.recs[i].kind !== "note") { try { await act(i, "accept"); } catch { /* تابع */ } } };
-  const submit = async () => { setBusy(true); try { await api(`/versions/${vid}/submit`, { body: { attach_vsdx: false } }); toast("وصل الدليل إلى إدارة التميز"); nav("/procedures"); } catch (e: any) { toast(e.message, true); setBusy(false); } };
+  const submit = async () => { setBusy(true); try { await api(`/versions/${vid}/submit`, { body: { attach_vsdx: vsdx } }); toast("وصل الدليل إلى إدارة التميز"); nav("/procedures"); } catch (e: any) { toast(e.message, true); setBusy(false); } };
   const pending = st.recs.filter((r: any) => !r.s).length;
   return (<section>
     <h2>المساعد الذكي</h2><Journey list={WL} cur={cur} />
@@ -183,6 +184,7 @@ function Work({ vid }: { vid: string }) {
         <button className="btn sm ghost" onClick={() => dl(`/versions/${vid}/doc.docx?marked=1`)}>نسخة بتتبع التغييرات</button>
         <button className="btn sm ghost" onClick={() => dl(`/versions/${vid}/report.pdf`)}>تقرير الجاهزية <bdi dir="ltr">.pdf</bdi></button>
         <button className="btn sm ghost" onClick={() => dl(`/versions/${vid}/diagram.png`)}>المخطط <bdi dir="ltr">.png</bdi></button>
+        <button className="btn sm ghost" onClick={() => dl(`/versions/${vid}/diagram.vsdx`)}>مخطط Visio <bdi dir="ltr">.vsdx</bdi></button>
         {!ok && !sent && <span className="muted" style={{ fontSize: 13 }}>يتاح الإرسال بعد معالجة كل الملاحظات وضبط A</span>}
       </div>
     </div>
@@ -201,7 +203,7 @@ function Work({ vid }: { vid: string }) {
       <div className="card" style={{ maxWidth: 480, width: "100%" }} role="dialog" aria-label="إرسال" onClick={(e) => e.stopPropagation()}>
         <h3>إرسال إلى إدارة التميز</h3><p>سيصل الدليل مع تقرير الجاهزية ({ck.pct}%) وسجل كل ما فعلته إلى مختصي التميز، ويُجمَّد التعديل حتى يصلك القرار.</p>
         {pending > 0 && <p style={{ color: "var(--orange)", fontWeight: 700 }}>لديك {pending} توصية لم تبتّ فيها.</p>}
-        <label className="muted" style={{ display: "flex", gap: 8, margin: "10px 0" }}><input type="checkbox" disabled /> إرفاق ملف Visio (.vsdx): يتوفر في المرحلة الثانية</label>
+        <label className="muted" style={{ display: "flex", gap: 8, margin: "10px 0" }}><input type="checkbox" checked={vsdx} onChange={(e) => setVsdx(e.target.checked)} /> إرفاق مخطط Visio <bdi dir="ltr">.vsdx</bdi> بقالب الإدارة مع الدليل</label>
         <div className="row" style={{ justifyContent: "flex-end" }}><button className="btn ghost" onClick={() => setSend(false)}>رجوع</button><button className="btn gold" disabled={busy} onClick={submit}>تأكيد الإرسال</button></div></div></div>}
   </section>);
 }

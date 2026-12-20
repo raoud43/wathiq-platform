@@ -207,6 +207,16 @@ def png(vid: int, u: m.User = Depends(current_user), db: Session = Depends(get_d
     return _file(diagram.to_png(diagram.build(ver.state)), f"مخطط - {ver.procedure.title}.png", "image/png")
 
 
+@router.get("/versions/{vid}/diagram.vsdx")
+def vsdx(vid: int, u: m.User = Depends(current_user), db: Session = Depends(get_db)):
+    from ..services.vsdx import build_vsdx
+    ver = get_ver(db, vid, u)
+    _need_ready(ver)
+    st = ver.state
+    return _file(build_vsdx(ver.procedure.title, st["roles"], st["steps"], st.get("gw", -1)), f"مخطط - {ver.procedure.title}.vsdx",
+                 "application/vnd.ms-visio.drawing")
+
+
 class SubmitIn(BaseModel):
     attach_vsdx: bool = False
 
