@@ -1,5 +1,5 @@
 import { FormEvent, useEffect, useRef, useState } from "react";
-import { Navigate, useNavigate } from "react-router-dom";
+import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { api } from "../api";
 import { useAuth } from "../auth";
 import { Mark } from "../lib";
@@ -7,6 +7,8 @@ import { Mark } from "../lib";
 export default function Login() {
   const { user, login } = useAuth();
   const nav = useNavigate();
+  const [sp] = useSearchParams();
+  const local = sp.get("local") === "1"; /* مرحلة انتقالية: التسجيل المحلي مخفي حتى يُفعَّل Active Directory */
   const [signup, setSignup] = useState(false);
   const [f, setF] = useState({ name: "", email: "", password: "", invite: "" });
   const [msg, setMsg] = useState("");
@@ -27,26 +29,31 @@ export default function Login() {
     } catch (x: any) { setMsg(x.message); } finally { setBusy(false); }
   };
   return (
-    <div className="authw">
-      <section className="apanel" aria-hidden="true">
-        <svg viewBox="0 0 600 800" preserveAspectRatio="xMidYMid slice"><g fill="none"><path d="M-80 760A560 560 0 0 1 480 200" stroke="#00aeef" strokeWidth="3" /><path d="M-80 760A440 440 0 0 1 360 320" stroke="#80bde3" strokeWidth="3" opacity=".7" /><path d="M-80 760A320 320 0 0 1 240 440" stroke="#fff" strokeWidth="3" opacity=".35" /></g><circle cx="480" cy="200" r="11" fill="#fcaf26" /></svg>
-        <div className="atx"><b>وثّق</b><p>كل إجراء موثّق، وكل قرار مبرَّر.</p><ul><li>تدقيق ذكي لكل مسودة قبل الاعتماد</li><li>مخطط Swimlane يُبنى أمام عينيك</li><li>جاهزية 100% قبل أن تصل إلى المختص</li></ul></div>
-      </section>
-      <div className="aform"><div className="afi">
-        <div className="logo"><Mark s={64} /></div>
-        <h1>{signup ? "إنشاء حساب جديد" : <>مرحبًا بك <span className="wv">👋</span></>}</h1>
-        <p className="muted">{signup ? "انضم برمز الدعوة الذي أصدرته إدارة التميز، ويتحدد دورك تلقائيًا." : "سجّل دخولك لمتابعة عملك في وثّق."}</p>
-        {msg && <div className="msg bad" role="alert">{msg}</div>}
-        <form id="f" noValidate onSubmit={submit}>
-          {signup && <div className="field"><label htmlFor="nm">الاسم الكامل</label><input id="nm" autoComplete="name" value={f.name} onChange={set("name")} /></div>}
-          <div className="field"><label htmlFor="em">البريد الإلكتروني</label><input id="em" type="email" dir="ltr" autoComplete="username" value={f.email} onChange={set("email")} /></div>
-          <div className="field"><label htmlFor="pw">كلمة المرور</label><div className="pwf"><input id="pw" type={show ? "text" : "password"} dir="ltr" autoComplete={signup ? "new-password" : "current-password"} value={f.password} onChange={set("password")} />
-            <button type="button" className="eye" onClick={() => setShow(!show)} aria-label="إظهار كلمة المرور" aria-pressed={show}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></svg></button></div></div>
-          {signup && <div className="field"><label htmlFor="inv">رمز الدعوة</label><input id="inv" dir="ltr" autoComplete="off" value={f.invite} onChange={set("invite")} /></div>}
-          <button className="btn big2" disabled={busy}>{signup ? "إنشاء الحساب" : "تسجيل الدخول"}</button>
-        </form>
-        <p className="alt">{signup ? <>لديك حساب؟ <button className="lnk" onClick={() => { setSignup(false); setMsg(""); }}>تسجيل الدخول</button></> : <>ليس لديك حساب؟ <button className="lnk" onClick={() => { setSignup(true); setMsg(""); }}>إنشاء حساب جديد</button></>}</p>
-      </div></div>
+    <div className="lg2">
+      <div className="lg2-orbs" aria-hidden="true"><i /><i /><i /></div>
+      <Link to="/" className="lg2-back">← الصفحة الرئيسية</Link>
+      <div className="lg2-card">
+        <aside className="lg2-side" aria-hidden="true">
+          <Mark s={64} />
+          <h2>كل إجراء موثّق،<br />وكل قرار مبرَّر.</h2>
+          <ul><li><i>1</i>تدقيق ذكي لكل مسودة</li><li><i>2</i>مخطط Swimlane يُبنى أمام عينيك</li><li><i>3</i>جاهزية 100% قبل المختص</li></ul>
+          <div className="lg2-bars"><i /><i /><i /><i /><i /></div>
+        </aside>
+        <div className="lg2-form">
+          <h1>{signup ? "إنشاء حساب" : <>أهلًا بك <span className="wv">👋</span></>}</h1>
+          <p className="muted">{signup ? "تسجيل محلي مؤقت. سيُستبدل بحساب المدينة." : "ادخل بحساب المدينة لمتابعة عملك في وثّق."}</p>
+          {msg && <div className="msg bad" role="alert">{msg}</div>}
+          <form id="f" noValidate onSubmit={submit}>
+            {signup && <div className="field"><label htmlFor="nm">الاسم الكامل</label><input id="nm" autoComplete="name" value={f.name} onChange={set("name")} /></div>}
+            <div className="field"><label htmlFor="em">البريد الإلكتروني</label><input id="em" type="email" dir="ltr" autoComplete="username" value={f.email} onChange={set("email")} /></div>
+            <div className="field"><label htmlFor="pw">كلمة المرور</label><div className="pwf"><input id="pw" type={show ? "text" : "password"} dir="ltr" autoComplete={signup ? "new-password" : "current-password"} value={f.password} onChange={set("password")} />
+              <button type="button" className="eye" onClick={() => setShow(!show)} aria-label="إظهار كلمة المرور" aria-pressed={show}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></svg></button></div></div>
+            {signup && <div className="field"><label htmlFor="inv">رمز الدعوة</label><input id="inv" dir="ltr" autoComplete="off" value={f.invite} onChange={set("invite")} /></div>}
+            <button className="btn big2 lg2-go" disabled={busy}>{busy ? <span className="lg2-dots"><i /><i /><i /></span> : signup ? "إنشاء الحساب" : "تسجيل الدخول"}</button>
+          </form>
+          {local && <p className="alt">{signup ? <>لديك حساب؟ <button className="lnk" onClick={() => { setSignup(false); setMsg(""); }}>تسجيل الدخول</button></> : <>تسجيل محلي مؤقت: <button className="lnk" onClick={() => { setSignup(true); setMsg(""); }}>إنشاء حساب</button></>}</p>}
+        </div>
+      </div>
     </div>
   );
 }

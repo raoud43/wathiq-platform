@@ -1,0 +1,176 @@
+/* ==========================================================
+   وثّق · نظام التصميم الجديد (redesign)
+   عناصر بأسلوب Uiverse (مفتوحة المصدر MIT): أزرار متوهجة، بطاقات بحدود
+   متحركة، حقول متوهجة، مفاتيح، مؤشرات تحميل.
+   ========================================================== */
+@property --a{syntax:"<angle>";inherits:false;initial-value:0deg}
+
+:root{
+  --navy:#00324f;--blue:#007dc5;--sky:#00aeef;--gold:#fcaf26;
+  --bg:#eef4f9;--paper:#eef4f9;--surf:rgba(255,255,255,.72);--surf2:#ffffff;
+  --ink:#0b2a3d;--text:#0b2a3d;--grey:#5d7282;--line:#d6e3ec;--hair:#d6e3ec;
+  --glow:0 10px 30px -8px rgba(0,125,197,.55);
+  --r:20px;
+}
+html[data-theme=dark]{
+  --bg:#06141f;--paper:#06141f;--surf:rgba(18,40,58,.72);--surf2:#0f2536;
+  --ink:#e8f2f8;--text:#e8f2f8;--navy:#e8f2f8;--grey:#8fa9ba;--line:#1d3a4f;--hair:#1d3a4f;
+  --glow:0 10px 34px -8px rgba(0,174,239,.55);
+}
+html{scroll-behavior:smooth}
+body{font-family:'Plex','JannaLT',sans-serif;color:var(--text);background:var(--bg);line-height:1.7;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:-2;background:
+  radial-gradient(700px 500px at 90% -10%,rgba(0,174,239,.22),transparent 60%),
+  radial-gradient(700px 520px at -5% 105%,rgba(252,175,38,.18),transparent 60%),
+  radial-gradient(500px 400px at 50% 50%,rgba(0,125,197,.06),transparent 70%),var(--bg)}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.5;
+  background-image:radial-gradient(circle,rgba(0,125,197,.18) 1px,transparent 1.4px);background-size:26px 26px;
+  -webkit-mask-image:linear-gradient(#000,transparent 70%);mask-image:linear-gradient(#000,transparent 70%)}
+html[data-theme=dark] body::after{opacity:.35}
+h1,h2,h3{color:var(--text);letter-spacing:-.01em}
+h2{font-size:28px}
+.muted{color:var(--grey)}
+::selection{background:var(--sky);color:#fff}
+:focus-visible{outline:3px solid var(--sky);outline-offset:2px;border-radius:8px}
+
+/* ---------- زر متوهج (Uiverse glow button) ---------- */
+.btn{position:relative;overflow:hidden;isolation:isolate;border:0;border-radius:14px;padding:11px 26px;font-weight:700;color:#fff;cursor:pointer;
+  background:linear-gradient(135deg,#007dc5 0%,#00aeef 100%);box-shadow:var(--glow),inset 0 1px 0 rgba(255,255,255,.35);
+  transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s,filter .25s}
+.btn::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%);
+  transform:translateX(120%) skewX(-15deg);transition:transform .7s}
+.btn:not(:disabled):hover{transform:translateY(-3px) scale(1.02);box-shadow:0 16px 36px -8px rgba(0,125,197,.7),inset 0 1px 0 rgba(255,255,255,.4)}
+.btn:not(:disabled):hover::before{transform:translateX(-120%) skewX(-15deg)}
+.btn:not(:disabled):active{transform:scale(.95)}
+.btn:disabled{opacity:.45;filter:grayscale(.4);box-shadow:none}
+.btn.sm{padding:6px 16px;font-size:14px;border-radius:11px}
+.btn.big2,.btn.lg{padding:14px 34px;font-size:17px;border-radius:16px}
+.btn.gold{background:linear-gradient(135deg,#fcaf26,#ffd27a);color:#00324f;box-shadow:0 10px 28px -8px rgba(252,175,38,.8),inset 0 1px 0 #fff9}
+.btn.ghost{background:linear-gradient(var(--surf2),var(--surf2)) padding-box,linear-gradient(135deg,#007dc5,#00aeef,#fcaf26) border-box;
+  border:1.5px solid transparent;color:var(--blue);box-shadow:none}
+html[data-theme=dark] .btn.ghost{color:#7fd6ff}
+.btn.ghost:not(:disabled):hover{box-shadow:var(--glow)}
+.btn.ghost::before{background:linear-gradient(115deg,transparent 30%,rgba(0,174,239,.25) 50%,transparent 70%)}
+
+/* ---------- بطاقة بحد متحرك ---------- */
+.card,.rec,.st,.drop,.video{position:relative;background:var(--surf);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);
+  border:1px solid var(--line);border-radius:var(--r);box-shadow:0 1px 0 rgba(255,255,255,.7) inset,0 18px 40px -26px rgba(0,50,79,.35);
+  transition:transform .3s cubic-bezier(.2,.8,.2,1),box-shadow .3s;background-image:none}
+html[data-theme=dark] .card,html[data-theme=dark] .rec,html[data-theme=dark] .st{box-shadow:0 18px 40px -26px #000}
+.card::after,.rec::after{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1.5px;pointer-events:none;opacity:0;transition:opacity .35s;
+  background:conic-gradient(from var(--a),transparent 0 55%,var(--sky) 75%,var(--gold) 90%,transparent);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:spin 4s linear infinite}
+.card:hover::after,.rec:hover::after{opacity:1}
+.card:hover{transform:translateY(-2px);box-shadow:0 26px 50px -24px rgba(0,125,197,.45)}
+@keyframes spin{to{--a:360deg}}
+.card.plain::after,.card.plain:hover{opacity:1;transform:none}
+
+/* ---------- حقول ---------- */
+.field{margin-bottom:16px}
+.field label{display:block;font-weight:700;font-size:14px;margin-bottom:6px;color:var(--grey);transition:color .2s}
+.field:focus-within label{color:var(--blue)}
+.field input,.field select,.field textarea,.rec textarea,.fsel,input.q,.qbox input,textarea{width:100%;font:inherit;color:var(--text);background:var(--surf2);
+  border:1.5px solid var(--line);border-radius:14px;padding:12px 16px;transition:border-color .2s,box-shadow .25s,transform .2s}
+.field input:focus,.field select:focus,.field textarea:focus,.rec textarea:focus,textarea:focus,.qbox input:focus{outline:none;border-color:var(--sky);
+  box-shadow:0 0 0 4px rgba(0,174,239,.18),0 8px 24px -10px rgba(0,174,239,.6)}
+.field input::placeholder{color:#9db3c2}
+.pwf{position:relative}.pwf input{padding-inline-end:48px}
+.eye{position:absolute;inset-inline-end:8px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--grey);padding:8px;border-radius:10px;cursor:pointer}
+.eye:hover,.eye[aria-pressed=true]{color:var(--blue);background:rgba(0,174,239,.12)}
+.msg{border-radius:14px;padding:10px 14px;margin-bottom:14px;font-weight:700;font-size:14px}
+.msg.bad{background:rgba(225,85,84,.12);color:#c23b3a;border:1px solid rgba(225,85,84,.35)}
+
+/* ---------- شارات ---------- */
+.badge{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:2px 12px;font-size:13px;font-weight:700;border:0;
+  background:rgba(0,125,197,.12);color:var(--blue)}
+.badge::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 8px currentColor}
+.badge.ok{background:rgba(55,181,80,.14);color:#23902f}
+.badge.bad{background:rgba(225,85,84,.14);color:#cc3c3b}
+.badge.tc{background:rgba(97,63,117,.14);color:#7b4f95}
+html[data-theme=dark] .badge{color:#7fd6ff}html[data-theme=dark] .badge.ok{color:#6fe08a}html[data-theme=dark] .badge.bad{color:#ff8a89}html[data-theme=dark] .badge.tc{color:#c9a0e6}
+.pill{display:inline-block;border-radius:999px;padding:0 10px;font-size:12px;font-weight:700;background:rgba(252,175,38,.2);color:#9a6400}
+
+/* ---------- جداول ---------- */
+table{border-collapse:separate;border-spacing:0}
+th{background:rgba(0,125,197,.07);color:var(--grey);font-size:13px;padding:11px 12px}
+th:first-child{border-start-start-radius:12px}th:last-child{border-start-end-radius:12px}
+td{padding:12px;border-bottom:1px solid var(--line);transition:background .2s}
+tbody tr:hover td,table tr:hover>td{background:rgba(0,174,239,.06)}
+.bar{background:rgba(0,125,197,.14);border-radius:99px;overflow:hidden;height:8px}
+.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#007dc5,#00aeef);box-shadow:0 0 12px rgba(0,174,239,.7);transition:width .8s cubic-bezier(.2,.8,.2,1)}
+
+/* ---------- تبويبات ---------- */
+.tabs,.seg{display:inline-flex;gap:4px;padding:5px;border-radius:16px;background:rgba(0,125,197,.08);flex-wrap:wrap}
+.tab{border:0;background:none;color:var(--grey);font-weight:700;padding:8px 18px;border-radius:12px;cursor:pointer;transition:all .25s}
+.tab:hover{color:var(--blue)}
+.tab.on{background:var(--surf2);color:var(--blue);box-shadow:0 6px 16px -6px rgba(0,125,197,.5)}
+
+/* ---------- مراحل ---------- */
+.stages div:before{height:8px;border-radius:99px;background:rgba(0,125,197,.14)}
+.stages .done:before{background:linear-gradient(90deg,#37b550,#7fe08d);box-shadow:0 0 10px rgba(55,181,80,.6)}
+.stages .now:before{background:linear-gradient(90deg,#007dc5,#00aeef);box-shadow:0 0 12px rgba(0,174,239,.8);animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.55}}
+
+/* ---------- القائمة الجانبية العائمة ---------- */
+body.shellv header{display:none}
+.shell{display:grid;grid-template-columns:270px minmax(0,1fr);gap:24px;padding:22px 0;align-items:start;transition:grid-template-columns .3s}
+.shell.col{grid-template-columns:78px minmax(0,1fr)}
+.side{position:sticky;top:18px;display:flex;flex-direction:column;gap:6px;padding:14px;border-radius:28px;border:1px solid var(--line);
+  background:linear-gradient(180deg,rgba(0,50,79,.96),rgba(0,38,62,.96));color:#cfe6f3;box-shadow:0 30px 60px -30px rgba(0,50,79,.8);max-height:calc(100vh - 36px);overflow:auto}
+.side .sbh{display:flex;align-items:center;justify-content:space-between;padding:6px 6px 14px}
+.side .sbl{display:flex;align-items:center;gap:10px;color:#fff;border:0;background:none;font-size:22px;font-weight:700}
+.side .sbt{border:0;background:rgba(255,255,255,.08);color:#fff;border-radius:12px;width:34px;height:34px;display:grid;place-items:center;cursor:pointer}
+.side .sg>button{position:relative;display:flex;align-items:center;gap:12px;width:100%;border:0!important;background:none;color:#b9d4e4;padding:12px 14px;border-radius:16px;font-size:15.5px;font-weight:500;cursor:pointer;
+  text-align:start;transition:background .25s,color .25s,transform .25s}
+.side .sg>button:hover{background:rgba(255,255,255,.08);color:#fff;transform:translateX(-4px)}
+.side .sg>button.on{color:#fff;font-weight:700;background:linear-gradient(135deg,rgba(0,125,197,.95),rgba(0,174,239,.85))!important;box-shadow:0 10px 24px -10px #00aeef,inset 0 1px 0 #ffffff40}
+.side .sg>button.on svg:first-child{color:#fff}
+.side .cnt2,.cnt{margin-inline-start:auto;background:var(--gold);color:#00324f;font-style:normal;font-size:12px;font-weight:700;border-radius:99px;padding:0 8px;box-shadow:0 0 12px rgba(252,175,38,.7)}
+.shell.col .side .sg>button span{display:none}.shell.col .side .sg>button{justify-content:center}.shell.col .side .sbl b{display:none}
+.sfoot{margin-top:auto;padding-top:12px;border-top:1px solid rgba(255,255,255,.12);display:flex;flex-direction:column;gap:10px}
+.sfoot .prof{display:flex;align-items:center;gap:10px;width:100%;border:0;background:rgba(255,255,255,.07);color:#fff;border-radius:16px;padding:8px 10px;cursor:pointer}
+.sfoot .prof i{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:700;background:linear-gradient(135deg,#fcaf26,#ffd27a);color:#00324f}
+.sfoot .hl{flex:1;text-align:start;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.shell.col .sfoot .hl,.shell.col .sfoot .prof>svg{display:none}
+.hbtn{color:#fff;background:rgba(255,255,255,.08);border:0;border-radius:14px;height:40px;padding:0 12px;cursor:pointer;transition:background .2s,transform .3s}
+.hbtn:hover{background:rgba(255,255,255,.18);transform:rotate(18deg)}
+.npanel{background:var(--surf2);color:var(--text);border:1px solid var(--line);border-radius:20px;box-shadow:0 30px 60px -20px rgba(0,50,79,.5)}
+.npanel button{color:var(--text)}
+@media(max-width:900px){.shell,.shell.col{grid-template-columns:1fr;padding-top:10px}.side{position:static;flex-direction:row;flex-wrap:wrap;max-height:none;border-radius:22px}
+  .side .sg{flex:1 1 auto}.side .sg>button span{display:inline}.sfoot{flex-direction:row;width:100%;margin-top:6px}}
+
+/* ---------- مؤشر التحميل (مدارات) ---------- */
+.ldr{display:grid;place-items:center;padding:56px 0;gap:14px;color:var(--grey)}
+.orb{position:relative;width:56px;height:56px}
+.orb i{position:absolute;inset:0;border-radius:50%;border:3px solid transparent;border-top-color:var(--sky);animation:rot 1s linear infinite}
+.orb i:nth-child(2){inset:9px;border-top-color:var(--gold);animation-duration:1.4s;animation-direction:reverse}
+.orb i:nth-child(3){inset:18px;border-top-color:var(--blue);animation-duration:.8s}
+@keyframes rot{to{transform:rotate(360deg)}}
+
+/* ---------- حاوية ---------- */
+.enter2{animation:rise .55s cubic-bezier(.2,.8,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.stats .sc{position:relative;overflow:hidden}
+.stats .sc b{font-size:38px;line-height:1.1}
+#toast{border-radius:16px;background:linear-gradient(135deg,#00324f,#007dc5);box-shadow:0 20px 40px -12px rgba(0,50,79,.8)}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+/* ---------- تصحيحات اللوحات ---------- */
+.side .sbl,.side .sbl b{color:#fff}
+.main2 .tools{display:flex;gap:8px;justify-content:flex-end;padding:2px 0 6px}
+.main2 .tools button,.main2 .tools .hbtn{color:var(--text);background:var(--surf);border:1px solid var(--line);border-radius:14px;height:40px;padding:0 14px;display:inline-flex;align-items:center;gap:8px;font:inherit;cursor:pointer;transition:all .25s}
+.main2 .tools button:hover{border-color:var(--sky);color:var(--blue);transform:translateY(-2px)}
+.sut .hbtn{width:100%;display:flex;justify-content:center;color:#fff;border:1px solid rgba(255,255,255,.2)}
+.sut .hbtn svg{color:#ffd27a}
+.stats .sc{border-top:0!important;overflow:hidden}
+.stats .sc::before{content:"";position:absolute;inset-inline:0;top:0;height:4px;background:var(--bar,linear-gradient(90deg,#007dc5,#00aeef))}
+.stats .sc b{background:linear-gradient(135deg,var(--text),var(--blue));-webkit-background-clip:text;background-clip:text;color:transparent}
+.qbox{background:var(--surf2);border-radius:22px}
+h2{font-weight:700}
+@media(max-width:900px){
+  .side{flex-direction:row;flex-wrap:nowrap;overflow-x:auto;align-items:center;padding:8px;gap:4px;border-radius:22px}
+  .side .sbh{padding:0;flex:none}.side .sbt,.side .sbl b{display:none}
+  .side .sg{flex:none}.side .sg>button{padding:9px 14px;font-size:14px;white-space:nowrap}.side .sg>button:hover{transform:none}
+  .sfoot{flex-direction:row;width:auto;margin:0;margin-inline-start:auto;padding:0;border:0;flex:none}.sfoot .hl,.sfoot .prof>svg{display:none}.sfoot .prof{width:auto;padding:4px}
+  .sut .hbtn{width:40px}
+}

@@ -65,7 +65,7 @@ export function ToastHost({ children }: { children: ReactNode }) {
   return <ToastCtx.Provider value={push}>{children}{t && <div id="toast" role="status" style={t.bad ? { background: "#b42323" } : undefined}>{t.text}</div>}</ToastCtx.Provider>;
 }
 
-export const Spinner = ({ label }: { label?: string }) => <div className="muted" style={{ padding: "48px 0", textAlign: "center" }}>{label || "جارٍ التحميل…"}</div>;
+export const Spinner = ({ label }: { label?: string }) => <div className="ldr" role="status"><div className="orb"><i /><i /><i /></div><span>{label || "جارٍ التحميل…"}</span></div>;
 export const Empty = ({ t, h, children }: { t: string; h?: string; children?: ReactNode }) => (
   <div className="card" style={{ textAlign: "center", padding: "40px 20px" }}><h3>{t}</h3>{h && <p className="muted" style={{ marginBottom: 14 }}>{h}</p>}{children}</div>
 );
